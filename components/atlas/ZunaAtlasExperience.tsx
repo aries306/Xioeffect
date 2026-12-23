@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import Link from "next/link";
 
 type Workspace = { id: string; name?: string };
-type WorkGraphPayload = { nodes?: Array<{ id: string; node_type: string; title: string; status: string }>; edges?: Array<{ id: string; relation_type: string }> };
+type WorkGraphPayload = { nodes?: Array<{ id: string; node_type: string; title: string; status: string }>; edges?: Array<{ id: string; relation_type: string; source_node_id: string; target_node_id: string }> };
 type ChatMessage = { role: "user" | "assistant"; text: string };
 type Module = {
   id: string;
