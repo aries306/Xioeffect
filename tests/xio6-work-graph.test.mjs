@@ -20,3 +20,13 @@ test("Work Graph API scopes reads and writes to authenticated workspace membersh
   assert.match(route, /target\.workspace_id=\$\{workspace\.id\}/);
   assert.match(route, /Both graph nodes must exist in this workspace/);
 });
+
+
+test("Atlas maps private Work Graph nodes and relationships into the spatial field", async () => {
+  const atlas = await fs.readFile("components/atlas/ZunaAtlasExperience.tsx", "utf8");
+  assert.match(atlas, /fetch\(`\/api\/work-graph\?workspaceId=/);
+  assert.match(atlas, /const graphNodes = \(workGraph\?\.nodes \?\? \[\]\)\.slice\(0, 36\)/);
+  assert.match(atlas, /for \(const edge of \(workGraph\?\.edges \?\? \[\]\)\.slice\(0, 90\)\)/);
+  assert.match(atlas, /ctx\.fillText\(node\.title\.slice\(0, 28\)/);
+  assert.match(atlas, /\}, \[workGraph\]\)/);
+});
