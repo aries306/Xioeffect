@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import Link from "next/link";
 
 type Workspace = { id: string; name?: string };
+type WorkGraphPayload = { nodes?: Array<{ id: string; node_type: string; title: string; status: string }>; edges?: Array<{ id: string; relation_type: string }> };
 type ChatMessage = { role: "user" | "assistant"; text: string };
 type Module = {
   id: string;
@@ -75,6 +76,8 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
   const [selected, setSelected] = useState("memory");
   const [memoryCount, setMemoryCount] = useState<number | null>(null);
   const [researchCount, setResearchCount] = useState<number | null>(null);
+  const [workGraph, setWorkGraph] = useState<WorkGraphPayload | null>(null);
+  const [workGraphError, setWorkGraphError] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: "assistant", text: "I’m here. You can speak or type. We’ll work from your current context, and I’ll keep the supporting evidence visible." },
   ]);
@@ -116,6 +119,19 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
       .catch(() => { if (active) setResearchCount(null); });
     return () => { active = false; };
   }, [authenticated]);
+
+  useEffect(() => {
+    if (!authenticated || !workspace?.id) return;
+    let active = true;
+    fetch(`/api/work-graph?workspaceId=${encodeURIComponent(workspace.id)}`, { credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Work Graph unavailable");
+        return response.json() as Promise<WorkGraphPayload>;
+      })
+      .then((payload) => { if (active) { setWorkGraph(payload); setWorkGraphError(false); } })
+      .catch(() => { if (active) { setWorkGraph(null); setWorkGraphError(true); } });
+    return () => { active = false; };
+  }, [authenticated, workspace?.id]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -424,7 +440,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
           <h2>{activeModule.label}</h2>
           <p className="atlas-inspector-description">{activeModule.description}</p>
           {activeModule.id === "memory" && <div className="atlas-metric"><strong>{memoryCount === null ? "—" : memoryCount}</strong><span>records returned by Memory API</span></div>}
-          {activeModule.id === "research" && <div className="atlas-metric"><strong>{researchCount === null ? "—" : researchCount}</strong><span>records returned by Research API</span></div>}
+          {activeModule.id === "research" && <div className="atlas-metric"><strong>{researchCount === null ? "—" : researchCount}</strong><span>records returned by Research API</span></div>}\n          {activeModule.id === "goals" && <div className="atlas-metric"><strong>{workGraph ? workGraph.nodes?.length ?? 0 : "—"}</strong><span>private Work Graph nodes loaded</span></div>}\n          {activeModule.id === "insights" && <div className="atlas-metric"><strong>{workGraph ? workGraph.edges?.length ?? 0 : "—"}</strong><span>workspace relationships loaded</span></div>}
           <div className="atlas-inspector-rule" />
           <p className="atlas-label">INFLUENCE RULE</p>
           <p className="atlas-rule-copy">Only evidence that passes provenance, scope, freshness, confidence and relevance evaluation may influence reasoning.</p>
