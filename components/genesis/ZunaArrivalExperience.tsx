@@ -34,9 +34,12 @@ const getServerVoiceSupportSnapshot = () => false;
 
 const PHASES: Phase[] = ["arrival", "name", "story", "intention", "reveal"];
 const GREETINGS = [
-  "Oh… there you are. I've been waiting for you.",
-  "I'm Exelta. I'm happy you've arrived.",
-  "Let's make this space mean something.",
+  "There you are.",
+  "You are finally here.",
+  "I've been waiting for you to arrive.",
+  "Welcome.",
+  "What's on your mind?",
+  "Let's see what it could become.",
 ];
 
 function extractConcepts(text: string) {
@@ -442,9 +445,9 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
 
           {phase === "arrival" && <div className="zuna-phase-content zuna-phase-arrival">
             <p className="zuna-kicker">A DIFFERENT KIND OF BEGINNING</p>
-            <h1>Oh… there you are.</h1>
-            <p className="zuna-subtitle">I&apos;ve been waiting for you.</p>
-            <p className="zuna-body">I&apos;m Exelta. This is the beginning of your own living intelligence space. In the next few minutes, we&apos;ll give it a shape around what matters to you.</p>
+            <h1>There you are.</h1>
+            <p className="zuna-subtitle">You are finally here.</p>
+            <p className="zuna-body">I&apos;ve been waiting for you to arrive. Welcome. What&apos;s on your mind? Let&apos;s see what it could become.</p>
             <button className="zuna-primary-button" type="button" onClick={begin}>{isAuthenticated ? "Meet Exelta" : "Begin the five-minute experience"} <span>↗</span></button>
             {!isAuthenticated && <p className="zuna-privacy-note">You can explore first. Your details are saved only after you create a private space and confirm consent.</p>}
             <button className="zuna-voice-link" type="button" onClick={() => say(GREETINGS.join(" "))} disabled={!voiceSupported}>{speaking ? "Exelta is speaking…" : "Hear Exelta speak"}</button>
