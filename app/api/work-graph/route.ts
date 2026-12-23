@@ -36,8 +36,8 @@ export async function GET(request: Request) {
           order by updated_at desc limit 1000`,
       sql`select e.id,e.source_node_id,e.target_node_id,e.relation_type,e.confidence,e.provenance,e.created_at
           from work_graph_edges e
-          join work_graph_nodes s on s.id=e.source_node_id and s.workspace_id=e.workspace_id
-          join work_graph_nodes t on t.id=e.target_node_id and t.workspace_id=e.workspace_id
+          join work_graph_nodes s on s.id=e.source_node_id and s.workspace_id=e.workspace_id and s.user_id=e.user_id
+          join work_graph_nodes t on t.id=e.target_node_id and t.workspace_id=e.workspace_id and t.user_id=e.user_id
           where e.workspace_id=${workspace.id} and e.user_id=${userId}
           order by e.created_at desc limit 5000`,
     ]);
