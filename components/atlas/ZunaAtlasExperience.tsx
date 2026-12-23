@@ -216,6 +216,47 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
         ctx.fill();
       });
 
+      // Project real workspace knowledge into the living spatial field.
+      const graphNodes = (workGraph?.nodes ?? []).slice(0, 36);
+      const graphPoints = graphNodes.map((node, index) => {
+        const y = 1 - ((index + 0.5) / Math.max(graphNodes.length, 1)) * 2;
+        const radius = Math.sqrt(Math.max(0, 1 - y * y));
+        const angle = Math.PI * (3 - Math.sqrt(5)) * index;
+        const point = project(Math.cos(angle) * radius * 1.42, y * 1.42, Math.sin(angle) * radius * 1.42, yaw, pitch);
+        return { node, point };
+      });
+      const graphPointById = new Map(graphPoints.map(({ node, point }) => [node.id, point]));
+      for (const edge of (workGraph?.edges ?? []).slice(0, 90)) {
+        const source = graphPointById.get(edge.source_node_id);
+        const target = graphPointById.get(edge.target_node_id);
+        if (!source || !target) continue;
+        ctx.beginPath();
+        ctx.moveTo(source.x, source.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.strokeStyle = "rgba(102, 211, 236, .22)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      graphPoints.forEach(({ node, point }, index) => {
+        const radius = 2.2 + point.depth * (index % 5 === 0 ? 3.2 : 1.7);
+        const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 4);
+        glow.addColorStop(0, "rgba(126, 232, 255, .62)");
+        glow.addColorStop(1, "rgba(126, 232, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius * 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = node.node_type === "decision" ? "#e5c58b" : node.node_type === "memory" ? "#c1a7ff" : "#8de8f2";
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (index < 8 && point.depth > 0.78) {
+          ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "rgba(232, 240, 255, .84)";
+          ctx.fillText(node.title.slice(0, 28), point.x + radius + 5, point.y - radius - 3);
+        }
+      });
+
       const core = project(0, 0, 0, yaw, pitch);
       const pulse = reducedMotion ? 1 : 1 + Math.sin(tick * 24) * 0.035;
       const radius = Math.min(width, height) * 0.105 * pulse;
