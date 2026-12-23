@@ -444,6 +444,18 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
           {activeModule.id === "goals" && <div className="atlas-metric"><strong>{workGraph ? workGraph.nodes?.length ?? 0 : "—"}</strong><span>private Work Graph nodes loaded</span></div>}
           {activeModule.id === "insights" && <div className="atlas-metric"><strong>{workGraph ? workGraph.edges?.length ?? 0 : "—"}</strong><span>workspace relationships loaded</span></div>}
           {(activeModule.id === "goals" || activeModule.id === "insights") && workGraphError && <p className="atlas-rule-copy">The private Work Graph is not available yet. Confirm that migration 008 has been applied to this environment.</p>}
+          {activeModule.id === "goals" && workGraph?.nodes?.length ? <div className="atlas-principle-list" aria-label="Recent living knowledge nodes">
+            <p className="atlas-label">RECENT KNOWLEDGE</p>
+            {workGraph.nodes.slice(0, 6).map((node) => <span key={node.id}><i /> {node.title} · {node.node_type}</span>)}
+          </div> : null}
+          {activeModule.id === "insights" && workGraph?.edges?.length ? <div className="atlas-principle-list" aria-label="Recent knowledge relationships">
+            <p className="atlas-label">RECENT CONNECTIONS</p>
+            {workGraph.edges.slice(0, 6).map((edge) => {
+              const source = workGraph.nodes?.find((node) => node.id === edge.source_node_id)?.title ?? "Node";
+              const target = workGraph.nodes?.find((node) => node.id === edge.target_node_id)?.title ?? "Node";
+              return <span key={edge.id}><i /> {source} → {target} · {edge.relation_type}</span>;
+            })}
+          </div> : null}
           <div className="atlas-inspector-rule" />
           <p className="atlas-label">INFLUENCE RULE</p>
           <p className="atlas-rule-copy">Only evidence that passes provenance, scope, freshness, confidence and relevance evaluation may influence reasoning.</p>
