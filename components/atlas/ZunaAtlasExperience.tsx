@@ -297,7 +297,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
       canvas.removeEventListener("pointermove", onPointer);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [workGraph]);
 
   const stopSpeaking = useCallback(() => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
