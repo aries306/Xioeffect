@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import Link from "next/link";
 
 type Workspace = { id: string; name?: string };
+type WorkGraphPayload = { nodes?: Array<{ id: string; node_type: string; title: string; status: string }>; edges?: Array<{ id: string; relation_type: string; source_node_id: string; target_node_id: string }> };
 type ChatMessage = { role: "user" | "assistant"; text: string };
 type Module = {
   id: string;
@@ -75,6 +76,8 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
   const [selected, setSelected] = useState("memory");
   const [memoryCount, setMemoryCount] = useState<number | null>(null);
   const [researchCount, setResearchCount] = useState<number | null>(null);
+  const [workGraph, setWorkGraph] = useState<WorkGraphPayload | null>(null);
+  const [workGraphError, setWorkGraphError] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: "assistant", text: "I’m here. You can speak or type. We’ll work from your current context, and I’ll keep the supporting evidence visible." },
   ]);
@@ -116,6 +119,19 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
       .catch(() => { if (active) setResearchCount(null); });
     return () => { active = false; };
   }, [authenticated]);
+
+  useEffect(() => {
+    if (!authenticated || !workspace?.id) return;
+    let active = true;
+    fetch(`/api/work-graph?workspaceId=${encodeURIComponent(workspace.id)}`, { credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Work Graph unavailable");
+        return response.json() as Promise<WorkGraphPayload>;
+      })
+      .then((payload) => { if (active) { setWorkGraph(payload); setWorkGraphError(false); } })
+      .catch(() => { if (active) { setWorkGraph(null); setWorkGraphError(true); } });
+    return () => { active = false; };
+  }, [authenticated, workspace?.id]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -200,6 +216,47 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
         ctx.fill();
       });
 
+      // Project real workspace knowledge into the living spatial field.
+      const graphNodes = (workGraph?.nodes ?? []).slice(0, 36);
+      const graphPoints = graphNodes.map((node, index) => {
+        const y = 1 - ((index + 0.5) / Math.max(graphNodes.length, 1)) * 2;
+        const radius = Math.sqrt(Math.max(0, 1 - y * y));
+        const angle = Math.PI * (3 - Math.sqrt(5)) * index;
+        const point = project(Math.cos(angle) * radius * 1.42, y * 1.42, Math.sin(angle) * radius * 1.42, yaw, pitch);
+        return { node, point };
+      });
+      const graphPointById = new Map(graphPoints.map(({ node, point }) => [node.id, point]));
+      for (const edge of (workGraph?.edges ?? []).slice(0, 90)) {
+        const source = graphPointById.get(edge.source_node_id);
+        const target = graphPointById.get(edge.target_node_id);
+        if (!source || !target) continue;
+        ctx.beginPath();
+        ctx.moveTo(source.x, source.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.strokeStyle = "rgba(102, 211, 236, .22)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      graphPoints.forEach(({ node, point }, index) => {
+        const radius = 2.2 + point.depth * (index % 5 === 0 ? 3.2 : 1.7);
+        const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 4);
+        glow.addColorStop(0, "rgba(126, 232, 255, .62)");
+        glow.addColorStop(1, "rgba(126, 232, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius * 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = node.node_type === "decision" ? "#e5c58b" : node.node_type === "memory" ? "#c1a7ff" : "#8de8f2";
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (index < 8 && point.depth > 0.78) {
+          ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = "rgba(232, 240, 255, .84)";
+          ctx.fillText(node.title.slice(0, 28), point.x + radius + 5, point.y - radius - 3);
+        }
+      });
+
       const core = project(0, 0, 0, yaw, pitch);
       const pulse = reducedMotion ? 1 : 1 + Math.sin(tick * 24) * 0.035;
       const radius = Math.min(width, height) * 0.105 * pulse;
@@ -240,7 +297,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
       canvas.removeEventListener("pointermove", onPointer);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [workGraph]);
 
   const stopSpeaking = useCallback(() => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -274,7 +331,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
       return;
     }
     setBusy(true);
-    setNotice("EXelta is considering your thought…");
+    setNotice("EXELTA is considering your thought…");
     setMessages((current) => [...current, { role: "user", text }]);
     setDraft("");
     try {
@@ -290,7 +347,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
         }),
       });
       const payload = await response.json() as { answer?: string; conversationId?: string; error?: string; recommendation?: string | null };
-      if (!response.ok) throw new Error(payload.error ?? "EXelta could not complete that request.");
+      if (!response.ok) throw new Error(payload.error ?? "EXELTA could not complete that request.");
       const answer = payload.answer ?? "I received your thought.";
       setConversationId(payload.conversationId);
       setMessages((current) => [...current, { role: "assistant", text: answer }]);
@@ -308,7 +365,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
   const startListening = useCallback(() => {
     const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     if (!Recognition) {
-      setNotice("Voice input is not supported in this browser. You can still type to EXelta.");
+      setNotice("Voice input is not supported in this browser. You can still type to EXELTA.");
       return;
     }
     if (!authenticated) {
@@ -361,7 +418,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
   return (
     <main className="zuna-atlas">
       <header className="atlas-topbar">
-        <Link href="/" className="atlas-brand" aria-label="Exelta home">
+        <Link href="/" className="atlas-brand" aria-label="EXELTA home">
           <span className="atlas-brand-mark">Z</span>
           <span><strong>EXELTA</strong><small>INTELLIGENCE ENVIRONMENT</small></span>
         </Link>
@@ -377,7 +434,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
           <p className="atlas-eyebrow">A MAP OF THE LIVING SYSTEM</p>
           <h1>Everything connected.<br /><em>Nothing assumed.</em></h1>
         </div>
-        <p className="atlas-heading-copy">Explore Exelta’s cognitive architecture, see what is connected, and speak with the intelligence layer. This map separates live application surfaces from foundations and future architecture.</p>
+        <p className="atlas-heading-copy">Explore EXELTA’s cognitive architecture, see what is connected, and speak with the intelligence layer. This map separates live application surfaces from foundations and future architecture.</p>
       </section>
 
       <section className="atlas-grid">
@@ -425,6 +482,21 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
           <p className="atlas-inspector-description">{activeModule.description}</p>
           {activeModule.id === "memory" && <div className="atlas-metric"><strong>{memoryCount === null ? "—" : memoryCount}</strong><span>records returned by Memory API</span></div>}
           {activeModule.id === "research" && <div className="atlas-metric"><strong>{researchCount === null ? "—" : researchCount}</strong><span>records returned by Research API</span></div>}
+          {activeModule.id === "goals" && <div className="atlas-metric"><strong>{workGraph ? workGraph.nodes?.length ?? 0 : "—"}</strong><span>private Work Graph nodes loaded</span></div>}
+          {activeModule.id === "insights" && <div className="atlas-metric"><strong>{workGraph ? workGraph.edges?.length ?? 0 : "—"}</strong><span>workspace relationships loaded</span></div>}
+          {(activeModule.id === "goals" || activeModule.id === "insights") && workGraphError && <p className="atlas-rule-copy">The private Work Graph is not available yet. Confirm that migration 008 has been applied to this environment.</p>}
+          {activeModule.id === "goals" && workGraph?.nodes?.length ? <div className="atlas-principle-list" aria-label="Recent living knowledge nodes">
+            <p className="atlas-label">RECENT KNOWLEDGE</p>
+            {workGraph.nodes.slice(0, 6).map((node) => <span key={node.id}><i /> {node.title} · {node.node_type}</span>)}
+          </div> : null}
+          {activeModule.id === "insights" && workGraph?.edges?.length ? <div className="atlas-principle-list" aria-label="Recent knowledge relationships">
+            <p className="atlas-label">RECENT CONNECTIONS</p>
+            {workGraph.edges.slice(0, 6).map((edge) => {
+              const source = workGraph.nodes?.find((node) => node.id === edge.source_node_id)?.title ?? "Node";
+              const target = workGraph.nodes?.find((node) => node.id === edge.target_node_id)?.title ?? "Node";
+              return <span key={edge.id}><i /> {source} → {target} · {edge.relation_type}</span>;
+            })}
+          </div> : null}
           <div className="atlas-inspector-rule" />
           <p className="atlas-label">INFLUENCE RULE</p>
           <p className="atlas-rule-copy">Only evidence that passes provenance, scope, freshness, confidence and relevance evaluation may influence reasoning.</p>
@@ -437,11 +509,11 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
         </aside>
       </section>
 
-      <section className="atlas-voice-section" aria-label="Voice conversation with Exelta">
+      <section className="atlas-voice-section" aria-label="Voice conversation with EXELTA">
         <div className="atlas-voice-intro">
           <p className="atlas-eyebrow">VOICE-TO-VOICE INTERFACE</p>
-          <h2>Talk to EXelta.<br /><em>Hear the response.</em></h2>
-          <p>Speak into your microphone and EXelta will send the transcript through the authenticated chat API, then speak the response aloud when voice mode is enabled. Text remains available as a fallback.</p>
+          <h2>Talk to EXELTA.<br /><em>Hear the response.</em></h2>
+          <p>Speak into your microphone and EXELTA will send the transcript through the authenticated chat API, then speak the response aloud when voice mode is enabled. Text remains available as a fallback.</p>
           <div className="atlas-voice-controls">
             <button type="button" className={`atlas-mic-button ${listening ? "is-listening" : ""}`} onClick={startListening} disabled={busy || !voiceSupported}>
               <span>{listening ? "Ⅱ" : "◉"}</span>{listening ? "Stop listening" : "Start speaking"}
@@ -456,7 +528,7 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
         <div className="atlas-chat-card">
           <div className="atlas-chat-head">
             <div className={`atlas-chat-orb ${listening || speaking ? "is-active" : ""}`}><span /></div>
-            <div><strong>Exelta · Zioren intelligence</strong><small>{listening ? "Listening to you" : speaking ? "Speaking response" : busy ? "Thinking" : "Ready for conversation"}</small></div>
+            <div><strong>EXELTA · Zioren intelligence</strong><small>{listening ? "Listening to you" : speaking ? "Speaking response" : busy ? "Thinking" : "Ready for conversation"}</small></div>
             {speaking && <button type="button" className="atlas-stop-button" onClick={stopSpeaking}>Stop audio</button>}
           </div>
           <div className="atlas-chat-messages" aria-live="polite">
@@ -465,10 +537,10 @@ export default function XIOAtlasExperience({ authenticated }: { authenticated: b
                 <span>{message.role === "assistant" ? "EXELTA" : "YOU"}</span><p>{message.text}</p>
               </article>
             ))}
-            {busy && <div className="atlas-thinking"><i /><i /><i /> EXelta is considering…</div>}
+            {busy && <div className="atlas-thinking"><i /><i /><i /> EXELTA is considering…</div>}
           </div>
           <form className="atlas-chat-form" onSubmit={submit}>
-            <label className="atlas-sr-only" htmlFor="atlas-draft">Message EXelta</label>
+            <label className="atlas-sr-only" htmlFor="atlas-draft">Message EXELTA</label>
             <textarea id="atlas-draft" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Speak or write what’s on your mind…" rows={2} maxLength={8000} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
             <button type="submit" disabled={busy || !draft.trim()} aria-label="Send message">↗</button>
           </form>
