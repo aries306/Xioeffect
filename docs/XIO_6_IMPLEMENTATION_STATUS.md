@@ -14,6 +14,7 @@ This document tracks the implementation boundary between the historical XIO 6.0 
 
 - `GET /api/work-graph` returns the authenticated workspace's nodes and edges.
 - `POST /api/work-graph` creates a node or a relationship.
+- `GET /api/work-items` returns bounded, private workspace collections for outcomes, projects, tasks, decisions, and people; `POST` validates and creates those records; `PATCH` updates allowed fields and task completion state. Parent references are checked against the same workspace before inserts.
 - The authenticated Atlas reads the private graph and displays recent node titles and relationship endpoints in the Goals and Insights panels; the counts and records come from the workspace API, not hard-coded sample data.
 - The Atlas spatial field now projects up to 36 real workspace nodes onto its perspective sphere, draws up to 90 matching relationship lines, and labels visible knowledge points. The graph layer refreshes when the private Work Graph payload changes; no demo records are fabricated.
 - Both endpoints enforce workspace membership; writes require editor access.
@@ -23,7 +24,7 @@ This document tracks the implementation boundary between the historical XIO 6.0 
 
 The current branch is an integrated foundation, not a complete release. The cosmic arrival and Atlas interface are implemented. The Atlas now contains a perspective-projected, data-driven spatial knowledge field, but it remains a 2D canvas projection rather than the intended persistent, navigable, realistic 3D universe. No Unity world, procedural world simulation, spatial audio, or avatar locomotion is included in this branch.
 
-1. Add typed CRUD services and user-facing work surfaces for each canonical entity.
+1. Complete delete/archive semantics and add user-facing work surfaces for outcomes, projects, tasks, decisions, and people. The first workspace-scoped read/create/update API is now present at `/api/work-items`.
 2. Build Shadow evaluation and recommendation logic; keep hypotheses visibly separate from facts.
 3. Implement approval policy, provider adapters, idempotent execution workers, retries, dead-letter handling, and signed result verification.
 4. Add Learning Genome derivation from eligible learning events and user controls for review/correction.
