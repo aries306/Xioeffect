@@ -1,0 +1,58 @@
+/* Original ZIO starfield direction, layered over the existing accessible arrival flow. */
+:root{color-scheme:dark}
+.zuna-arrival{--z-ink:#f4f5ff;--z-muted:#a2a8c5;--z-line:rgba(173,184,255,.17);--z-blue:#9a8bff;--z-cyan:#63e6f4;--z-lilac:#b2a2ff;background:radial-gradient(ellipse at 50% 42%,#151a3d 0,#080b1e 38%,#03040d 76%,#010208 100%);color:#f4f5ff}
+.zuna-arrival:before{background:radial-gradient(ellipse at 20% 24%,rgba(103,78,255,.2),transparent 29%),radial-gradient(ellipse at 82% 30%,rgba(36,197,232,.13),transparent 27%),radial-gradient(ellipse at 54% 82%,rgba(110,67,205,.16),transparent 32%),linear-gradient(180deg,rgba(1,2,10,.12),rgba(1,2,10,.65))}
+.zuna-light-wash{background:radial-gradient(ellipse at 48% 46%,rgba(125,106,255,.22),transparent 36%),radial-gradient(ellipse at 18% 70%,rgba(55,205,228,.12),transparent 26%);filter:blur(38px)}
+.zuna-depth-rings i{border-color:rgba(129,142,255,.24);box-shadow:0 0 42px rgba(94,113,255,.15),inset 0 0 24px rgba(98,128,255,.05)}
+.zuna-depth-rings i:nth-child(2){border-color:rgba(74,224,239,.25)}
+.zuna-depth-rings i:nth-child(3){border-color:rgba(170,135,255,.25)}
+.zuna-arrival-header{border-bottom-color:rgba(185,195,255,.12);background:rgba(2,4,16,.48);box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.zuna-arrival-brand{color:#f2f3ff}
+.zuna-brand-glyph{border-color:rgba(158,143,255,.56);color:#c5baff;background:radial-gradient(circle at 45% 35%,#fff 0 5%,#8d79ff 18%,#29265d 55%,#080a1d 76%);box-shadow:0 0 28px rgba(141,121,255,.45),0 0 70px rgba(83,233,255,.12)}
+.zuna-arrival-brand small{color:#838bab}
+.zuna-header-center{color:#a2a9c7}
+.zuna-header-links a{color:#b3bad7}
+.zuna-stage-orb{filter:saturate(1.25)}
+.zuna-orb-halo{background:radial-gradient(circle,rgba(190,204,255,.22) 0,rgba(122,111,255,.2) 28%,rgba(35,199,221,.1) 48%,transparent 72%);filter:blur(18px)}
+.zuna-orb-shell{background:radial-gradient(circle at 33% 28%,rgba(255,255,255,.3),rgba(123,135,255,.16) 23%,rgba(56,78,173,.12) 43%,rgba(4,7,25,0) 70%);box-shadow:inset -28px -34px 80px rgba(12,18,62,.42),inset 18px 18px 46px rgba(185,202,255,.12),0 40px 100px rgba(50,56,151,.22)}
+.zuna-orb-shell:before,.zuna-orb-shell:after{border-color:rgba(137,151,255,.45);box-shadow:0 0 35px rgba(83,153,255,.2)}
+.zuna-orb-shell:after{border-color:rgba(80,218,235,.4)}
+.zuna-orb-shell>i{background:#e9faff;box-shadow:0 0 18px 7px rgba(100,190,255,.6)}
+.zuna-orb-shell>i:nth-child(2){background:#71efff}
+.zuna-orb-shell>i:nth-child(3){background:#c2a6ff}
+.zuna-orb-shell>span{color:rgba(241,244,255,.86);text-shadow:0 5px 35px rgba(124,142,255,.7)}
+.zuna-orb-shadow{background:rgba(1,2,12,.7)}
+.zuna-experience-card{border-color:rgba(164,174,255,.2);background:linear-gradient(145deg,rgba(12,16,42,.88),rgba(5,8,24,.82));box-shadow:0 28px 100px rgba(0,0,0,.46),0 0 70px rgba(85,91,206,.1),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(28px)}
+.zuna-card-topline,.zuna-kicker{color:#939bc0}
+.zuna-progress-track i{background:rgba(153,164,220,.2)}
+.zuna-progress-track i.is-complete{background:linear-gradient(90deg,#7d86ff,#54dce9);box-shadow:0 0 14px rgba(83,233,255,.35)}
+.zuna-phase-content h1{color:#f4f4ff}
+.zuna-subtitle{color:#b4b5dc}
+.zuna-body{color:#b2bad6}
+.zuna-primary-button{border-color:rgba(145,153,255,.5);background:linear-gradient(110deg,#6556cf,#8170dc 58%,#278d9e);color:#fff;box-shadow:0 9px 28px rgba(84,76,196,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+.zuna-primary-button:hover{box-shadow:0 14px 34px rgba(84,76,196,.42),0 0 28px rgba(83,233,255,.12)}
+.zuna-voice-link{color:#9da8ce}
+.zuna-privacy-note{color:#8792b3}
+.zuna-entry-form label{color:#9ca7ca}
+.zuna-entry-form input,.zuna-entry-form textarea{border-color:rgba(154,168,230,.24);background:rgba(2,5,20,.68);color:#f0f2ff;box-shadow:inset 0 1px 4px rgba(0,0,0,.2)}
+.zuna-entry-form input::placeholder,.zuna-entry-form textarea::placeholder{color:#707b9f}
+.zuna-entry-form input:focus,.zuna-entry-form textarea:focus{border-color:rgba(100,220,239,.62);box-shadow:0 0 0 4px rgba(83,233,255,.1)}
+.zuna-consent{border-color:rgba(154,168,230,.22);background:rgba(2,5,20,.55);color:#aab4d1}
+.zuna-consent input{accent-color:#8275ee}
+.zuna-concept-cloud span{border-color:rgba(150,157,255,.25);background:rgba(25,29,66,.7);color:#c6c5f5;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.zuna-concept-cloud span:nth-child(3n+1){border-color:rgba(82,215,230,.32);color:#8ce8ef}
+.zuna-concept-cloud span:nth-child(3n+2){border-color:rgba(176,148,255,.34);color:#c7b7ff}
+.zuna-first-insight{border-color:rgba(127,151,255,.26);background:linear-gradient(120deg,rgba(21,27,66,.84),rgba(8,20,39,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.zuna-first-insight>span{color:#9ba8d1}
+.zuna-first-insight p{color:#d6dcf2}
+.zuna-secondary-button{border-color:rgba(154,168,230,.28);color:#bdc7e5;background:rgba(10,14,37,.6)}
+.zuna-status-message{border:1px solid rgba(126,155,232,.2);background:rgba(18,27,61,.78);color:#b8c4e2}
+.zuna-card-footer,.zuna-arrival-footer{color:#7883a7}
+.zuna-online-dot{background:#58e5c4;box-shadow:0 0 0 4px rgba(88,229,196,.12),0 0 14px rgba(88,229,196,.65)}
+@media(max-width:700px){.zuna-arrival-header{background:rgba(2,4,16,.68)}}
+
+
+/* The arrival star wakes during the silence, then brightens with Exelta's final invitation. */
+.zuna-orb-shell>i:first-child{transition:opacity 1.2s ease,transform 1.2s ease,box-shadow 1.2s ease}
+.zuna-arrival-stage.star-lit .zuna-orb-shell>i:first-child{opacity:1;transform:scale(1.8);box-shadow:0 0 24px 10px rgba(115,190,255,.82),0 0 70px 26px rgba(117,111,255,.42)}
+.zuna-arrival-stage.star-bright .zuna-orb-shell>i:first-child{transform:scale(2.3);box-shadow:0 0 34px 14px rgba(225,245,255,.96),0 0 100px 42px rgba(117,111,255,.68),0 0 150px 60px rgba(63,215,238,.24)}

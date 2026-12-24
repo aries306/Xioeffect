@@ -33,10 +33,14 @@ const getVoiceSupportSnapshot = () => typeof window !== "undefined" && Boolean((
 const getServerVoiceSupportSnapshot = () => false;
 
 const PHASES: Phase[] = ["arrival", "name", "story", "intention", "reveal"];
-const GREETINGS = [
-  "Oh… there you are. I've been waiting for you.",
-  "I'm Exelta. I'm happy you've arrived.",
-  "Let's make this space mean something.",
+const ARRIVAL_LINES = [
+  { text: "There you are!!", rate: 0.88, volume: 0.82, pause: 420 },
+  { text: "you are finally here!", rate: 0.78, volume: 0.58, pause: 520 },
+  { text: "I've been waiting for you to arrive.", rate: 0.88, volume: 0.82, pause: 420 },
+  { text: "welcome.", rate: 0.82, volume: 0.68, pause: 1_250 },
+  { text: "What's on your mind?", rate: 0.94, volume: 0.92, pause: 520 },
+  { text: "Let's see.", rate: 0.9, volume: 0.9, pause: 420 },
+  { text: "What could it become?", rate: 0.94, volume: 1, pause: 0 },
 ];
 
 function extractConcepts(text: string) {
@@ -68,6 +72,7 @@ function speak(text: string, onStart?: () => void, onEnd?: () => void) {
 export default function ZunaArrivalExperience({ authenticated: initialAuthenticated }: { authenticated: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const arrivalTimerRef = useRef<number | null>(null);
   const [phase, setPhase] = useState<Phase>("arrival");
   const [isAuthenticated, setIsAuthenticated] = useState(initialAuthenticated);
   const [name, setName] = useState("");
@@ -77,6 +82,8 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [arrivalStarLit, setArrivalStarLit] = useState(false);
+  const [arrivalStarBright, setArrivalStarBright] = useState(false);
   const voiceSupported = useSyncExternalStore(subscribeToVoiceSupport, getVoiceSupportSnapshot, getServerVoiceSupportSnapshot);
   const [answer, setAnswer] = useState("");
   const [notice, setNotice] = useState("");
@@ -238,11 +245,56 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
 
   useEffect(() => () => {
     recognitionRef.current?.abort();
+    if (arrivalTimerRef.current !== null) window.clearTimeout(arrivalTimerRef.current);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
   const say = useCallback((text: string) => {
+    if (arrivalTimerRef.current !== null) window.clearTimeout(arrivalTimerRef.current);
     speak(text, () => setSpeaking(true), () => setSpeaking(false));
+  }, []);
+
+  const speakArrival = useCallback(() => {
+    if (!("speechSynthesis" in window)) return;
+    if (arrivalTimerRef.current !== null) window.clearTimeout(arrivalTimerRef.current);
+    window.speechSynthesis.cancel();
+    setArrivalStarLit(false);
+    setArrivalStarBright(false);
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find((item) => /samantha|ava|jenny|victoria|karen/i.test(item.name))
+      ?? voices.find((item) => /^en-CA/i.test(item.lang))
+      ?? voices.find((item) => /^en(-|_)/i.test(item.lang));
+    const play = (index: number) => {
+      const line = ARRIVAL_LINES[index];
+      if (index >= 4) setArrivalStarLit(true);
+      if (index === ARRIVAL_LINES.length - 1) setArrivalStarBright(true);
+      if (!line) {
+        setSpeaking(false);
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(line.text);
+      utterance.lang = "en-CA";
+      utterance.rate = line.rate;
+      utterance.pitch = index === 1 || index === 3 ? 0.98 : 1.03;
+      utterance.volume = line.volume;
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => setSpeaking(true);
+      utterance.onerror = () => {
+        if (index === 3) setArrivalStarLit(true);
+        if (index === ARRIVAL_LINES.length - 1) setSpeaking(false);
+        else arrivalTimerRef.current = window.setTimeout(() => play(index + 1), line.pause);
+      };
+      utterance.onend = () => {
+        if (index === 3) setArrivalStarLit(true);
+        if (index === ARRIVAL_LINES.length - 1) {
+          setSpeaking(false);
+          return;
+        }
+        arrivalTimerRef.current = window.setTimeout(() => play(index + 1), line.pause);
+      };
+      window.speechSynthesis.speak(utterance);
+    };
+    play(0);
   }, []);
 
   const startListening = useCallback((target: "name" | "story" | "intention") => {
@@ -285,7 +337,7 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
 
   function begin() {
     setPhase("name");
-    say(GREETINGS.join(" "));
+    speakArrival();
   }
 
   function submitName(event: FormEvent<HTMLFormElement>) {
@@ -424,7 +476,7 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
         </nav>
       </header>
 
-      <section className={`zuna-arrival-stage phase-${phase}`}>
+      <section className={`zuna-arrival-stage phase-${phase}${arrivalStarLit ? " star-lit" : ""}${arrivalStarBright ? " star-bright" : ""}`}>
         <div className="zuna-stage-orb" aria-hidden="true">
           <div className="zuna-orb-halo" />
           <div className="zuna-orb-shell"><i /><i /><i /><span>E</span></div>
@@ -442,12 +494,12 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
 
           {phase === "arrival" && <div className="zuna-phase-content zuna-phase-arrival">
             <p className="zuna-kicker">A DIFFERENT KIND OF BEGINNING</p>
-            <h1>Oh… there you are.</h1>
-            <p className="zuna-subtitle">I&apos;ve been waiting for you.</p>
-            <p className="zuna-body">I&apos;m Exelta. This is the beginning of your own living intelligence space. In the next few minutes, we&apos;ll give it a shape around what matters to you.</p>
+            <h1>There you are.</h1>
+            <p className="zuna-subtitle">You are finally here.</p>
+            <p className="zuna-body">I&apos;ve been waiting for you to arrive. Welcome. What&apos;s on your mind? Let&apos;s see what it could become.</p>
             <button className="zuna-primary-button" type="button" onClick={begin}>{isAuthenticated ? "Meet Exelta" : "Begin the five-minute experience"} <span>↗</span></button>
             {!isAuthenticated && <p className="zuna-privacy-note">You can explore first. Your details are saved only after you create a private space and confirm consent.</p>}
-            <button className="zuna-voice-link" type="button" onClick={() => say(GREETINGS.join(" "))} disabled={!voiceSupported}>{speaking ? "Exelta is speaking…" : "Hear Exelta speak"}</button>
+            <button className="zuna-voice-link" type="button" onClick={speakArrival} disabled={!voiceSupported}>{speaking ? "Exelta is speaking…" : "Hear Exelta speak"}</button>
           </div>}
 
           {phase === "name" && <div className="zuna-phase-content">
