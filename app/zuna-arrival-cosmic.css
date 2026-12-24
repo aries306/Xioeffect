@@ -50,3 +50,9 @@
 .zuna-card-footer,.zuna-arrival-footer{color:#7883a7}
 .zuna-online-dot{background:#58e5c4;box-shadow:0 0 0 4px rgba(88,229,196,.12),0 0 14px rgba(88,229,196,.65)}
 @media(max-width:700px){.zuna-arrival-header{background:rgba(2,4,16,.68)}}
+
+
+/* The arrival star wakes during the silence, then brightens with Exelta's final invitation. */
+.zuna-orb-shell>i:first-child{transition:opacity 1.2s ease,transform 1.2s ease,box-shadow 1.2s ease}
+.zuna-arrival-stage.star-lit .zuna-orb-shell>i:first-child{opacity:1;transform:scale(1.8);box-shadow:0 0 24px 10px rgba(115,190,255,.82),0 0 70px 26px rgba(117,111,255,.42)}
+.zuna-arrival-stage.star-bright .zuna-orb-shell>i:first-child{transform:scale(2.3);box-shadow:0 0 34px 14px rgba(225,245,255,.96),0 0 100px 42px rgba(117,111,255,.68),0 0 150px 60px rgba(63,215,238,.24)}
