@@ -32,3 +32,16 @@ test("Atlas maps private Work Graph nodes and relationships into the spatial fie
   assert.match(atlas, /ctx\.fillText\(node\.title\.slice\(0, 28\)/);
   assert.match(atlas, /\}, \[workGraph\]\)/);
 });
+
+
+test("Exelta arrival preserves the original spoken sequence and star reveal", async () => {
+  const arrival = await fs.readFile("components/genesis/ZunaArrivalExperience.tsx", "utf8");
+  const cosmic = await fs.readFile("app/zuna-arrival-cosmic.css", "utf8");
+  for (const line of ["There you are!!", "you are finally here!", "I've been waiting for you to arrive.", "welcome.", "What's on your mind?", "Let's see.", "What could it become?"]) {
+    assert.ok(arrival.includes(line), `Missing original arrival line: ${line}`);
+  }
+  assert.match(arrival, /if \(index === 3\) setArrivalStarLit\(true\)/);
+  assert.match(arrival, /if \(index === ARRIVAL_LINES\.length - 1\) setArrivalStarBright\(true\)/);
+  assert.match(cosmic, /\.zuna-arrival-stage\.star-lit/);
+  assert.match(cosmic, /\.zuna-arrival-stage\.star-bright/);
+});
