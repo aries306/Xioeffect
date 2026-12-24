@@ -34,10 +34,10 @@ const getServerVoiceSupportSnapshot = () => false;
 
 const PHASES: Phase[] = ["arrival", "name", "story", "intention", "reveal"];
 const ARRIVAL_LINES = [
-  { text: "There you are!", rate: 0.88, volume: 0.82, pause: 420 },
-  { text: "You are finally here!", rate: 0.78, volume: 0.58, pause: 520 },
+  { text: "There you are!!", rate: 0.88, volume: 0.82, pause: 420 },
+  { text: "you are finally here!", rate: 0.78, volume: 0.58, pause: 520 },
   { text: "I've been waiting for you to arrive.", rate: 0.88, volume: 0.82, pause: 420 },
-  { text: "Welcome.", rate: 0.82, volume: 0.68, pause: 1_250 },
+  { text: "welcome.", rate: 0.82, volume: 0.68, pause: 1_250 },
   { text: "What's on your mind?", rate: 0.94, volume: 0.92, pause: 520 },
   { text: "Let's see.", rate: 0.9, volume: 0.9, pause: 420 },
   { text: "What could it become?", rate: 0.94, volume: 1, pause: 0 },
@@ -280,10 +280,12 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
       if (voice) utterance.voice = voice;
       utterance.onstart = () => setSpeaking(true);
       utterance.onerror = () => {
+        if (index === 3) setArrivalStarLit(true);
         if (index === ARRIVAL_LINES.length - 1) setSpeaking(false);
         else arrivalTimerRef.current = window.setTimeout(() => play(index + 1), line.pause);
       };
       utterance.onend = () => {
+        if (index === 3) setArrivalStarLit(true);
         if (index === ARRIVAL_LINES.length - 1) {
           setSpeaking(false);
           return;
