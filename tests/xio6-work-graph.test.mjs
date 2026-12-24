@@ -17,7 +17,9 @@ test("Work Graph API scopes reads and writes to authenticated workspace membersh
   assert.match(route, /getAuthorizedWorkspace\(workspaceId\)/);
   assert.match(route, /getAuthorizedWorkspace\(parsed\.data\.workspaceId, "editor"\)/);
   assert.match(route, /source\.workspace_id=\$\{workspace\.id\}/);
-  assert.match(route, /target\.workspace_id=\$\{workspace\.id\}/);\n  assert.match(route, /s\.user_id=e\.user_id/);\n  assert.match(route, /t\.user_id=e\.user_id/);
+  assert.match(route, /target\.workspace_id=\$\{workspace\.id\}/);
+  assert.match(route, /s\.user_id=e\.user_id/);
+  assert.match(route, /t\.user_id=e\.user_id/);
   assert.match(route, /Both graph nodes must exist in this workspace/);
 });
 
