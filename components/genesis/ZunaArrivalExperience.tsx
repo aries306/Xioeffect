@@ -82,6 +82,8 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [arrivalStarLit, setArrivalStarLit] = useState(false);
+  const [arrivalStarBright, setArrivalStarBright] = useState(false);
   const voiceSupported = useSyncExternalStore(subscribeToVoiceSupport, getVoiceSupportSnapshot, getServerVoiceSupportSnapshot);
   const [answer, setAnswer] = useState("");
   const [notice, setNotice] = useState("");
@@ -256,12 +258,16 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
     if (!("speechSynthesis" in window)) return;
     if (arrivalTimerRef.current !== null) window.clearTimeout(arrivalTimerRef.current);
     window.speechSynthesis.cancel();
+    setArrivalStarLit(false);
+    setArrivalStarBright(false);
     const voices = window.speechSynthesis.getVoices();
     const voice = voices.find((item) => /samantha|ava|jenny|victoria|karen/i.test(item.name))
       ?? voices.find((item) => /^en-CA/i.test(item.lang))
       ?? voices.find((item) => /^en(-|_)/i.test(item.lang));
     const play = (index: number) => {
       const line = ARRIVAL_LINES[index];
+      if (index >= 4) setArrivalStarLit(true);
+      if (index === ARRIVAL_LINES.length - 1) setArrivalStarBright(true);
       if (!line) {
         setSpeaking(false);
         return;
@@ -468,7 +474,7 @@ export default function ZunaArrivalExperience({ authenticated: initialAuthentica
         </nav>
       </header>
 
-      <section className={`zuna-arrival-stage phase-${phase}`}>
+      <section className={`zuna-arrival-stage phase-${phase}${arrivalStarLit ? " star-lit" : ""}${arrivalStarBright ? " star-bright" : ""}`}>
         <div className="zuna-stage-orb" aria-hidden="true">
           <div className="zuna-orb-halo" />
           <div className="zuna-orb-shell"><i /><i /><i /><span>E</span></div>
